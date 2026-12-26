@@ -98,3 +98,36 @@ def test_benchmark_comparison_structure():
         assert "constraint_checks" in data
         assert "execution_time_seconds" in data
         assert data["solution_found"] is True
+
+
+def test_solver_never_splits_a_block_across_lunch():
+    config = get_default_academic_config()
+    lab = next(s for s in config["subjects"] if s["duration_periods"] == 2)
+    config["subjects"] = [lab]
+    faculty = next(f for f in config["faculty"] if f["faculty_id"] == lab["faculty_id"])
+    # Only P4 and P5 are free, and lunch is between them.
+    faculty["unavailable_slots"] = {
+        day: ["P1", "P2", "P3", "P6"] for day in config["working_days"]
+    }
+
+    solution, _ = TimetableCSP(config).solve()
+
+    assert solution is None
+
+
+def test_validator_rejects_a_block_split_by_lunch():
+    config = get_default_academic_config()
+    lab = next(s for s in config["subjects"] if s["duration_periods"] == 2)
+    periods = [
+        {
+            "session_id": "LAB_S1", "subject_id": lab["subject_id"],
+            "subject_name": lab["name"], "section_id": lab["section_id"],
+            "faculty_id": lab["faculty_id"], "room_id": "LAB1",
+            "day": "Monday", "slot_id": slot, "is_consecutive_part": part,
+        }
+        for part, slot in enumerate(["P4", "P5"], start=1)
+    ]
+
+    report = validate_timetable(periods, config)
+
+    assert "SPLIT_SESSION" in [c.conflict_type for c in report.conflicts]
