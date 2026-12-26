@@ -167,7 +167,7 @@ slot ai/
 
 ## 🧪 Testing and Verification
 
-All 14 automated unit tests can be executed with:
+All 16 automated unit tests can be executed with:
 ```bash
 ./.venv/bin/pytest -v tests/
 ```
@@ -187,6 +187,8 @@ All 14 automated unit tests can be executed with:
 12. `test_solver_handles_infeasible_config`: Safe termination when no solution exists.
 13. `test_csv_export_contains_assignments`: Real CSV export contains all fields and rows.
 14. `test_benchmark_comparison_structure`: Empirical benchmark executes and compares configurations.
+15. `test_solver_never_splits_a_block_across_lunch`: Lab blocks are never placed on both sides of lunch.
+16. `test_validator_rejects_a_block_split_by_lunch`: Validator reports a session split by a break.
 
 ---
 

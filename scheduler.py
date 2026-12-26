@@ -153,6 +153,9 @@ class TimetableCSP:
         domains: Dict[CSPVariable, List[CSPValue]] = {}
         num_teaching_periods = len(self.teaching_slots)
 
+        # Position of each slot in the full day, where breaks are included.
+        day_position = {s["slot_id"]: i for i, s in enumerate(self.raw_slots)}
+
         for var in self.variables:
             valid_values: List[CSPValue] = []
             dur = var.duration_periods
@@ -173,6 +176,13 @@ class TimetableCSP:
 
                 # Possible start periods
                 for start_idx in range(0, num_teaching_periods - dur + 1):
+                    # A block must not continue across a break such as lunch.
+                    # Example: P4 -> LUNCH -> P5 are 2 positions apart, not 1.
+                    first_slot = self.teaching_slot_ids[start_idx]
+                    last_slot = self.teaching_slot_ids[start_idx + dur - 1]
+                    if day_position[last_slot] - day_position[first_slot] != dur - 1:
+                        continue
+
                     # Check if faculty is available for all periods in this block
                     faculty_ok = True
                     if fac:
